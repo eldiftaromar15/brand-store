@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة البراند - البضاعة والبيع والشراء</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Login Screen */
+    #login-screen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .login-box {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 32px; border-radius: 16px; width: 100%; max-width: 380px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center;
+    }
+    .login-box h1 { margin: 0 0 8px; font-size: 24px; color: var(--accent); }
+    .login-box p { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+    .input-group { text-align: right; margin-bottom: 16px; }
+    .input-group label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0b1120; color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      cursor: pointer; border: none; border-radius: 8px;
+      padding: 10px 16px; font-weight: 600; font-size: 14px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; width: 100%; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+
+    /* Main App */
+    #app-screen { display: none; max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    header h2 { margin: 0; color: var(--accent); }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 16px; border-radius: 12px;
+    }
+    .stat-card span { font-size: 13px; color: var(--muted); }
+    .stat-card strong { display: block; font-size: 22px; margin-top: 6px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Forms & Cards */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 20px; border-radius: 12px; margin-bottom: 24px;
+    }
+    .panel h3 { margin: 0 0 16px; font-size: 18px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+
+    /* Tables & Product Cards */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 12px; text-align: right; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; background: rgba(0,0,0,0.2); }
+    .prod-img {
+      width: 52px; height: 52px; object-fit: cover;
+      border-radius: 8px; border: 1px solid var(--border);
+    }
+    .badge {
+      padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    }
+    .badge-sale { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge-purchase { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .badge-return { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .actions-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions-row button { padding: 6px 10px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>لوحة تحكم البراند</h1>
+      <p>سجّل الدخول للمتابعة وإدارة البضاعة</p>
+      <form id="login-form">
+        <div class="input-group">
+          <label>اسم المستخدم (Username)</label>
+          <input type="text" id="username" placeholder="أدخل اسم المستخدم" required autocomplete="off" />
+        </div>
+        <div class="input-group">
+          <label>كلمة المرور (Password)</label>
+          <input type="password" id="password" placeholder="أدخل كلمة المرور" required />
+        </div>
+        <button type="submit" class="btn-primary">دخول</button>
+        <div id="login-error" class="error-msg">بيانات الدخول غير صحيحة!</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="app-screen">
+    <header>
+      <h2>إدارة البضاعة والبيع والشراء</h2>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span style="color:var(--muted); font-size:13px;">مرحباً بك</span>
+        <button class="btn-outline" onclick="logout()">تسجيل خروج</button>
+      </div>
+    </header>
+
+    <!-- الإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat-card"><span>عدد الأصناف</span><strong id="stat-products">0</strong></div>
+      <div class="stat-card"><span>إجمالي القطع بالمخزن</span><strong id="stat-stock">0</strong></div>
+      <div class="stat-card"><span>إجمالي المبيعات</span><strong id="stat-sales" style="color:var(--success)">0 ج.م</strong></div>
+      <div class="stat-card"><span>إجمالي المشتريات</span><strong id="stat-purchases" style="color:var(--accent)">0 ج.م</strong></div>
+      <div class="stat-card"><span>إجمالي المرتجعات</span><strong id="stat-returns" style="color:var(--warning)">0 ج.م</strong></div>
+      <div class="stat-card"><span>صافي الربح التقريبي</span><strong id="stat-profit">0 ج.م</strong></div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('products', this)">البضاعة والمخزن</button>
+      <button class="tab-btn" onclick="switchTab('transactions', this)">البيع والشراء والاسترجاع</button>
+      <button class="tab-btn" onclick="switchTab('history', this)">سجل العمليات</button>
+    </div>
+
+    <!-- قسم البضاعة -->
+    <div id="tab-products" class="tab-content active">
+      <div class="panel">
+        <h3>إضافة بضاعة جديدة</h3>
+        <form id="product-form">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>اسم المنتج</label>
+              <input type="text" id="p-name" placeholder="مثال: تيشيرت أوفر سايز" required />
+            </div>
+            <div class="input-group">
+              <label>الكود / المقاس / اللون</label>
+              <input type="text" id="p-details" placeholder="مثال: XL - أسود" />
+            </div>
+            <div class="input-group">
+              <label>سعر الشراء (ج.م)</label>
+              <input type="number" id="p-cost" min="0" step="0.01" required />
+            </div>
+            <div class="input-group">
+              <label>سعر البيع (ج.م)</label>
+              <input type="number" id="p-price" min="0" step="0.01" required />
+            </div>
+            <div class="input-group">
+              <label>الكمية الحالية</label>
+              <input type="number" id="p-qty" min="0" required />
+            </div>
+            <div class="input-group">
+              <label>صورة المنتج (اختياري)</label>
+              <input type="file" id="p-image" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="max-width:220px;">+ حفظ المنتج</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>قائمة البضاعة المسجلة</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>المنتج</th>
+                <th>التفاصيل</th>
+                <th>سعر الشراء</th>
+                <th>سعر البيع</th>
+                <th>الكمية بالمخزن</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم البيع والشراء والاسترجاع -->
+    <div id="tab-transactions" class="tab-content">
+      <div class="panel">
+        <h3>تسجيل عملية جديدة (بيع / شراء / استرجاع)</h3>
+        <form id="tx-form">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>نوع العملية</label>
+              <select id="tx-type" required>
+                <option value="sale">بيع (يخصم من المخزن)</option>
+                <option value="purchase">شراء بضاعة (يزيد المخزن)</option>
+                <option value="return">استرجاع من عميل (يرجع للمخزن)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>اختر المنتج</label>
+              <select id="tx-product" required></select>
+            </div>
+            <div class="input-group">
+              <label>الكمية</label>
+              <input type="number" id="tx-qty" min="1" value="1" required />
+            </div>
+            <div class="input-group">
+              <label>سعر الوحدة (ج.م)</label>
+              <input type="number" id="tx-price" min="0" step="0.01" required />
+            </div>
+            <div class="input-group">
+              <label>ملاحظة (اسم العميل / المورد / سبب الاسترجاع)</label>
+              <input type="text" id="tx-note" placeholder="اختياري" />
+            </div>
+          </div>
+          <button type="submit" class="btn-success" style="min-width:180px;">تنفيذ العملية</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- قسم سجل العمليات -->
+    <div id="tab-history" class="tab-content">
+      <div class="panel">
+        <h3>سجل جميع الحركات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>المنتج</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === إعدادات تسجيل الدخول بالبيانات المطلوبة ===
+    const CREDENTIALS = { 
+      username: 'موج', 
+      password: 'موج 12 13 14 15 7 7 8 8' 
+    };
+
+    // دالة مساعدة لمطابقة النص وتجاهل المسافات الزائدة
+    const normalize = (str) => String(str).replace(/\s+/g, '').trim();
+
+    // === إدارة الحالة والبيانات (محفوظة في المتصفح) ===
+    let products = JSON.parse(localStorage.getItem('brand_products') || '[]');
+    let transactions = JSON.parse(localStorage.getItem('brand_transactions') || '[]');
+
+    function saveData() {
+      localStorage.setItem('brand_products', JSON.stringify(products));
+      localStorage.setItem('brand_transactions', JSON.stringify(transactions));
+    }
+
+    // === التحقق من الجلسة ===
+    function checkAuth() {
+      const loggedIn = sessionStorage.getItem('brand_auth') === 'true';
+      document.getElementById('login-screen').style.display = loggedIn ? 'none' : 'flex';
+      document.getElementById('app-screen').style.display = loggedIn ? 'block' : 'none';
+      if (loggedIn) renderAll();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+
+      if (normalize(u) === normalize(CREDENTIALS.username) && normalize(p) === normalize(CREDENTIALS.password)) {
+        sessionStorage.setItem('brand_auth', 'true');
+        document.getElementById('login-error').style.display = 'none';
+        checkAuth();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem('brand_auth');
+      document.getElementById('login-form').reset();
+      checkAuth();
+    }
+
+    // === التنقل بين التبويبات ===
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // === إضافة منتج جديد مع صورة ===
+    document.getElementById('product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('p-image');
+      const saveProduct = (imgData) => {
+        products.unshift({
+          id: Date.now().toString(),
+          name: document.getElementById('p-name').value.trim(),
+          details: document.getElementById('p-details').value.trim() || '-',
+          cost: parseFloat(document.getElementById('p-cost').value) || 0,
+          price: parseFloat(document.getElementById('p-price').value) || 0,
+          qty: parseInt(document.getElementById('p-qty').value) || 0,
+          image: imgData || ''
+        });
+        saveData();
+        document.getElementById('product-form').reset();
+        renderAll();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => saveProduct(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        saveProduct('');
+      }
+    });
+
+    // === حذف منتج ===
+    function deleteProduct(id) {
+      if (!confirm('متأكد من حذف المنتج ده؟')) return;
+      products = products.filter(p => p.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    // === تعبئة سعر الوحدة تلقائياً عند اختيار المنتج ===
+    document.getElementById('tx-product').addEventListener('change', updateTxPrice);
+    document.getElementById('tx-type').addEventListener('change', updateTxPrice);
+
+    function updateTxPrice() {
+      const pid = document.getElementById('tx-product').value;
+      const type = document.getElementById('tx-type').value;
+      const prod = products.find(p => p.id === pid);
+      if (prod) {
+        document.getElementById('tx-price').value = (type === 'purchase') ? prod.cost : prod.price;
+      }
+    }
+
+    // === تنفيذ عملية بيع / شراء / استرجاع ===
+    document.getElementById('tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('tx-type').value;
+      const pid = document.getElementById('tx-product').value;
+      const qty = parseInt(document.getElementById('tx-qty').value) || 0;
+      const unitPrice = parseFloat(document.getElementById('tx-price').value) || 0;
+      const note = document.getElementById('tx-note').value.trim() || '-';
+
+      const prod = products.find(p => p.id === pid);
+      if (!prod) return alert('من فضلك أضف منتج أولاً!');
+
+      if (type === 'sale' && prod.qty < qty) {
+        return alert(`الكمية المتاحة من "${prod.name}" هي ${prod.qty} فقط!`);
+      }
+
+      if (type === 'sale') prod.qty -= qty;
+      if (type === 'purchase') prod.qty += qty;
+      if (type === 'return') prod.qty += qty;
+
+      const profit = (type === 'sale') ? (unitPrice - prod.cost) * qty : (type === 'return') ? -(unitPrice - prod.cost) * qty : 0;
+
+      transactions.unshift({
+        id: Date.now().toString(),
+        date: new Date().toLocaleString('ar-EG'),
+        type,
+        productName: prod.name,
+        qty,
+        unitPrice,
+        total: qty * unitPrice,
+        profit,
+        note
+      });
+
+      saveData();
+      document.getElementById('tx-form').reset();
+      renderAll();
+      alert('تم تسجيل العملية وتحديث المخزن بنجاح!');
+    });
+
+    // === عرض البيانات وتحديث الواجهة ===
+    function renderAll() {
+      // جدول البضاعة
+      const pBody = document.getElementById('products-tbody');
+      pBody.innerHTML = products.length ? products.map(p => `
+        <tr>
+          <td>${p.image ? `<img src="${p.image}" class="prod-img" alt="">` : '<span style="color:var(--muted)">بدون</span>'}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.details}</td>
+          <td>${p.cost} ج.م</td>
+          <td>${p.price} ج.م</td>
+          <td><strong style="color:${p.qty <= 3 ? 'var(--danger)' : 'var(--text)'}">${p.qty}</strong></td>
+          <td><div class="actions-row"><button class="btn-danger" onclick="deleteProduct('${p.id}')">حذف</button></div></td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">مفيش بضاعة مسجلة لسه</td></tr>`;
+
+      // قائمة المنتجات في فورم العمليات
+      const select = document.getElementById('tx-product');
+      select.innerHTML = products.length
+        ? products.map(p => `<option value="${p.id}">${p.name} (متاح: ${p.qty})</option>`).join('')
+        : `<option value="">لا توجد منتجات</option>`;
+      updateTxPrice();
+
+      // سجل العمليات
+      const typeLabels = {
+        sale: '<span class="badge badge-sale">بيع</span>',
+        purchase: '<span class="badge badge-purchase">شراء</span>',
+        return: '<span class="badge badge-return">استرجاع</span>'
+      };
+      const hBody = document.getElementById('history-tbody');
+      hBody.innerHTML = transactions.length ? transactions.map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td>${typeLabels[t.type]}</td>
+          <td>${t.productName}</td>
+          <td>${t.qty}</td>
+          <td>${t.unitPrice} ج.م</td>
+          <td><strong>${t.total} ج.م</strong></td>
+          <td>${t.note}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">مفيش عمليات مسجلة لسه</td></tr>`;
+
+      // الإحصائيات
+      const totalStock = products.reduce((sum, p) => sum + p.qty, 0);
+      const totalSales = transactions.filter(t => t.type === 'sale').reduce((s, t) => s + t.total, 0);
+      const totalPurchases = transactions.filter(t => t.type === 'purchase').reduce((s, t) => s + t.total, 0);
+      const totalReturns = transactions.filter(t => t.type === 'return').reduce((s, t) => s + t.total, 0);
+      const totalProfit = transactions.reduce((s, t) => s + (t.profit || 0), 0);
+
+      document.getElementById('stat-products').textContent = products.length;
+      document.getElementById('stat-stock').textContent = totalStock;
+      document.getElementById('stat-sales').textContent = totalSales.toFixed(0) + ' ج.م';
+      document.getElementById('stat-purchases').textContent = totalPurchases.toFixed(0) + ' ج.م';
+      document.getElementById('stat-returns').textContent = totalReturns.toFixed(0) + ' ج.م';
+      document.getElementById('stat-profit').textContent = totalProfit.toFixed(0) + ' ج.م';
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
